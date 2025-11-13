@@ -5,7 +5,7 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("Starting seed");
 
-  console.log("Clearing existing data")
+  console.log("Clearing existing data");
 
   await prisma.studentDrop.deleteMany();
   await prisma.studentExercise.deleteMany();
@@ -139,6 +139,7 @@ async function main() {
       altitude: 4000,
       freefall: 55,
       formationSize: 1,
+      staticLine: false,
       comment: "Test",
     },
   });

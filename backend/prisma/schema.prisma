@@ -8,27 +8,25 @@ datasource db {
 }
 
 model User {
-  id             Int       @id @default(autoincrement())
-  email          String    @unique
-  passwordHash   String    @map("password_hash")
-  name           String
-  roleId         Int       @map("role_id")
-  licenseNumber  String?   @map("license_number")
-  country        String?
-  createdAt      DateTime  @default(now()) @map("created_at")
-
-  role           UserRole  @relation(fields: [roleId], references: [id])
-  skydives       Skydive[]
+  id            Int       @id @default(autoincrement())
+  email         String    @unique
+  passwordHash  String    @map("password_hash")
+  name          String
+  roleId        Int       @map("role_id")
+  licenseNumber String?   @map("license_number")
+  country       String?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  skydives      Skydive[]
+  role          UserRole  @relation(fields: [roleId], references: [id])
 
   @@map("user")
 }
 
 model UserRole {
-  id         Int      @id @default(autoincrement())
-  type       String   @unique
-  createdAt  DateTime @default(now()) @map("created_at")
-
-  users      User[]
+  id        Int      @id @default(autoincrement())
+  type      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  users     User[]
 
   @@map("user_role")
 }
@@ -41,44 +39,41 @@ model Location {
   ICAO        String?   @unique
   coordinates String
   createdAt   DateTime  @default(now()) @map("created_at")
-
   skydives    Skydive[]
 
   @@map("location")
 }
 
 model AircraftCategory {
-  id         Int        @id @default(autoincrement())
-  name       String     @unique
-  aircraft   Aircraft[]
+  id       Int        @id @default(autoincrement())
+  name     String     @unique
+  aircraft Aircraft[]
 
   @@map("aircraft_category")
 }
 
 model Aircraft {
-  id           Int                   @id @default(autoincrement())
-  nickname     String?
-  manufacturer String
-  model        String
-  categoryId   Int                   @map("category_id")
-  createdAt    DateTime              @default(now()) @map("created_at")
-
-  category     AircraftCategory      @relation(fields: [categoryId], references: [id])
-  registrations AircraftRegistration[]
+  id            Int                     @id @default(autoincrement())
+  nickname      String?
+  manufacturer  String
+  model         String
+  categoryId    Int                     @map("category_id")
+  createdAt     DateTime                @default(now()) @map("created_at")
+  category      AircraftCategory        @relation(fields: [categoryId], references: [id])
   engineHistory AircraftEngineHistory[]
+  registrations AircraftRegistration[]
 
   @@map("aircraft")
 }
 
 model AircraftRegistration {
-  id           Int        @id @default(autoincrement())
-  aircraftId   Int        @map("aircraft_id")
+  id           Int       @id @default(autoincrement())
+  aircraftId   Int       @map("aircraft_id")
   registration String
-  startDate    DateTime   @map("start_date")
-  endDate      DateTime?  @map("end_date")
-  createdAt    DateTime   @default(now()) @map("created_at")
-
-  aircraft     Aircraft   @relation(fields: [aircraftId], references: [id])
+  startDate    DateTime  @map("start_date")
+  endDate      DateTime? @map("end_date")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  aircraft     Aircraft  @relation(fields: [aircraftId], references: [id])
   skydives     Skydive[]
 
   @@unique([aircraftId, registration])
@@ -86,65 +81,62 @@ model AircraftRegistration {
 }
 
 model AircraftEngine {
-  id            Int        @id @default(autoincrement())
-  number        Int
-  manufacturer  String
-  model         String
-  type          String
-  createdAt     DateTime   @default(now()) @map("created_at")
-
-  histories     AircraftEngineHistory[]
+  id           Int                     @id @default(autoincrement())
+  number       Int
+  manufacturer String
+  model        String
+  type         String
+  createdAt    DateTime                @default(now()) @map("created_at")
+  histories    AircraftEngineHistory[]
 
   @@map("aircraft_engine")
 }
 
 model AircraftEngineHistory {
-  id          Int        @id @default(autoincrement())
-  aircraftId  Int        @map("aircraft_id")
-  engineId    Int?       @map("engine_id")
-  startDate   DateTime   @map("start_date")
-  endDate     DateTime?  @map("end_date")
-  createdAt   DateTime   @default(now()) @map("created_at")
-
-  aircraft    Aircraft   @relation(fields: [aircraftId], references: [id])
-  engine      AircraftEngine? @relation(fields: [engineId], references: [id])
+  id         Int             @id @default(autoincrement())
+  aircraftId Int             @map("aircraft_id")
+  engineId   Int?            @map("engine_id")
+  startDate  DateTime        @map("start_date")
+  endDate    DateTime?       @map("end_date")
+  createdAt  DateTime        @default(now()) @map("created_at")
+  aircraft   Aircraft        @relation(fields: [aircraftId], references: [id])
+  engine     AircraftEngine? @relation(fields: [engineId], references: [id])
 
   @@map("aircraft_engine_history")
 }
 
 model Equipment {
-  id         Int        @id @default(autoincrement())
-  name       String
-  make       String
-  model      String
-  size       Int
-  createdAt  DateTime   @default(now()) @map("created_at")
-
-  skydives   Skydive[]
+  id        Int       @id @default(autoincrement())
+  name      String
+  make      String
+  model     String
+  size      Int
+  createdAt DateTime  @default(now()) @map("created_at")
+  skydives  Skydive[]
 
   @@map("equipment")
 }
 
 model Skydive {
-  id                    Int       @id @default(autoincrement())
-  jumpNumber            Int       @map("jump_number")
-  userId                Int       @map("user_id")
-  date                  DateTime
-  locationId            Int       @map("location_id")
-  aircraftRegistrationId Int      @map("aircraft_registration_id")
-  equipmentId           Int       @map("equipment_id")
-  altitude              Int
-  freefall              Int
-  deploymentAltitude    Int?      @map("deployment_altitude")
-  formationSize         Int       @map("formation_size")
-  comment               String?
-  createdAt             DateTime  @default(now()) @map("created_at")
-
-  user                  User      @relation(fields: [userId], references: [id])
-  location              Location  @relation(fields: [locationId], references: [id])
-  aircraftRegistration  AircraftRegistration @relation(fields: [aircraftRegistrationId], references: [id])
-  equipment             Equipment @relation(fields: [equipmentId], references: [id])
-  studentDrops          StudentDrop[]
+  id                     Int                  @id @default(autoincrement())
+  jumpNumber             Int                  @map("jump_number")
+  userId                 Int                  @map("user_id")
+  date                   DateTime
+  locationId             Int                  @map("location_id")
+  aircraftRegistrationId Int                  @map("aircraft_registration_id")
+  equipmentId            Int                  @map("equipment_id")
+  altitude               Int
+  freefall               Int
+  deploymentAltitude     Int?                 @map("deployment_altitude")
+  formationSize          Int                  @map("formation_size")
+  comment                String?
+  createdAt              DateTime             @default(now()) @map("created_at")
+  staticLine             Boolean              @default(false) @map("static_line")
+  aircraftRegistration   AircraftRegistration @relation(fields: [aircraftRegistrationId], references: [id])
+  equipment              Equipment            @relation(fields: [equipmentId], references: [id])
+  location               Location             @relation(fields: [locationId], references: [id])
+  user                   User                 @relation(fields: [userId], references: [id])
+  studentDrops           StudentDrop[]
 
   @@unique([userId, jumpNumber])
   @@index([userId, date])
@@ -152,55 +144,51 @@ model Skydive {
 }
 
 model Student {
-  id         Int        @id @default(autoincrement())
-  name       String
-  nickname   String
-  createdAt  DateTime   @default(now()) @map("created_at")
-
-  drops      StudentDrop[]
+  id        Int           @id @default(autoincrement())
+  name      String
+  nickname  String
+  createdAt DateTime      @default(now()) @map("created_at")
+  drops     StudentDrop[]
 
   @@map("student")
 }
 
 model CurriculumPhase {
-  id         Int        @id @default(autoincrement())
-  name       String
-  createdAt  DateTime   @default(now()) @map("created_at")
-
-  exercises  StudentExercise[]
+  id        Int               @id @default(autoincrement())
+  name      String
+  createdAt DateTime          @default(now()) @map("created_at")
+  exercises StudentExercise[]
 
   @@map("curriculum_phase")
 }
 
 model StudentExercise {
-  id             Int        @id @default(autoincrement())
-  exerciseNumber Int        @map("exercise_number")
+  id             Int             @id @default(autoincrement())
+  exerciseNumber Int             @map("exercise_number")
   name           String
-  phaseId        Int        @map("phase_id")
-  createdAt      DateTime   @default(now()) @map("created_at")
-
-  phase          CurriculumPhase @relation(fields: [phaseId], references: [id])
+  phaseId        Int             @map("phase_id")
+  createdAt      DateTime        @default(now()) @map("created_at")
   drops          StudentDrop[]
+  phase          CurriculumPhase @relation(fields: [phaseId], references: [id])
 
   @@map("student_exercise")
 }
 
 model StudentDrop {
-  id             Int        @id @default(autoincrement())
-  skydiveId      Int        @map("skydive_id")
-  studentId      Int        @map("student_id")
-  exerciseId     Int        @map("exercise_id")
-  date           DateTime
-  staticLine     Boolean    @map("static_line")
-  freeFall       Boolean    @map("free_fall")
-  pass           Boolean
-  exerciseComment String?   @map("exercise_comment")
-  ownComment     String?    @map("own_comment")
-  createdAt      DateTime   @default(now()) @map("created_at")
-
-  skydive        Skydive    @relation(fields: [skydiveId], references: [id])
-  student        Student    @relation(fields: [studentId], references: [id])
-  exercise       StudentExercise @relation(fields: [exerciseId], references: [id])
+  id              Int             @id @default(autoincrement())
+  skydiveId       Int             @map("skydive_id")
+  studentId       Int             @map("student_id")
+  exerciseId      Int             @map("exercise_id")
+  date            DateTime
+  staticLine      Boolean         @map("static_line")
+  freeFall        Boolean         @map("free_fall")
+  pass            Boolean
+  exerciseComment String?         @map("exercise_comment")
+  ownComment      String?         @map("own_comment")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  exercise        StudentExercise @relation(fields: [exerciseId], references: [id])
+  skydive         Skydive         @relation(fields: [skydiveId], references: [id])
+  student         Student         @relation(fields: [studentId], references: [id])
 
   @@index([studentId])
   @@index([exerciseId])

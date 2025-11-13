@@ -11,7 +11,7 @@ const App = () => {
       .getAll()
       .then((data) => {
         setSkydives(data);
-        console.log("Got skydives", data)
+        console.log("Got skydives", data);
       })
       .catch((err) => {
         console.error("Error getting skydives", err);
@@ -19,8 +19,8 @@ const App = () => {
   }, []);
 
   const skydivesToRender = skydives.map((skydive) => (
-    <SkydiveCard 
-      key={uuidv4()} 
+    <SkydiveCard
+      key={uuidv4()}
       id={skydive.id}
       jumpNumber={skydive.jumpNumber}
       date={skydive.date}
@@ -29,8 +29,8 @@ const App = () => {
       formationSize={skydive.formationSize}
       location={skydive.location}
       equipment={skydive.equipment}
-      aircraftRegistration={skydive.aircraftRegistration}     
-      />
+      aircraftRegistration={skydive.aircraftRegistration}
+    />
   ));
 
   return (
